@@ -1,0 +1,1502 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ElephantBet | UA Back Office</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+<style>
+  :root {
+    --eb-green: #00C853;
+    --eb-green-dark: #00953D;
+    --eb-green-glow: rgba(0,200,83,0.18);
+    --eb-yellow: #FFD600;
+    --eb-black: #0D0F0E;
+    --eb-surface: #141716;
+    --eb-surface2: #1C1F1D;
+    --eb-surface3: #252926;
+    --eb-border: rgba(255,255,255,0.07);
+    --eb-border-bright: rgba(0,200,83,0.25);
+    --eb-text: #F0F2F0;
+    --eb-muted: #8A9489;
+    --eb-danger: #FF4D4D;
+    --eb-warning: #FFB800;
+    --eb-info: #38B6FF;
+    --sidebar-w: 240px;
+    --font-head: 'Syne', sans-serif;
+    --font-body: 'DM Sans', sans-serif;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; background: var(--eb-black); color: var(--eb-text); font-family: var(--font-body); font-size: 14px; }
+
+  /* ── LAYOUT ── */
+  .app { display: flex; height: 100vh; overflow: hidden; }
+  .sidebar {
+    width: var(--sidebar-w); min-width: var(--sidebar-w);
+    background: var(--eb-surface);
+    border-right: 1px solid var(--eb-border);
+    display: flex; flex-direction: column;
+    overflow-y: auto; overflow-x: hidden;
+  }
+  .main { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+  .topbar {
+    height: 58px; min-height: 58px;
+    background: var(--eb-surface);
+    border-bottom: 1px solid var(--eb-border);
+    display: flex; align-items: center; padding: 0 24px; gap: 16px;
+  }
+  .content { flex: 1; overflow-y: auto; padding: 28px 28px 40px; }
+
+  /* ── SIDEBAR LOGO ── */
+  .logo {
+    padding: 20px 20px 16px;
+    border-bottom: 1px solid var(--eb-border);
+    display: flex; align-items: center; gap: 10px;
+  }
+  .logo-icon {
+    width: 36px; height: 36px; background: var(--eb-green);
+    border-radius: 10px; display: flex; align-items: center; justify-content: center;
+    font-size: 20px; flex-shrink: 0;
+  }
+  .logo-text { font-family: var(--font-head); font-weight: 800; font-size: 15px; line-height: 1.1; }
+  .logo-text span { color: var(--eb-green); display: block; font-size: 10px; font-weight: 400; letter-spacing: 0.15em; text-transform: uppercase; color: var(--eb-muted); margin-top: 1px; }
+
+  /* ── SIDEBAR NAV ── */
+  .nav-section { padding: 16px 12px 4px; }
+  .nav-label { font-size: 10px; text-transform: uppercase; letter-spacing: 0.12em; color: var(--eb-muted); padding: 0 8px 8px; font-weight: 600; }
+  .nav-item {
+    display: flex; align-items: center; gap: 10px; padding: 9px 12px;
+    border-radius: 8px; cursor: pointer; color: var(--eb-muted); font-size: 13.5px;
+    transition: all 0.15s; user-select: none; position: relative;
+    text-decoration: none;
+  }
+  .nav-item:hover { background: var(--eb-surface2); color: var(--eb-text); }
+  .nav-item.active { background: var(--eb-green-glow); color: var(--eb-green); }
+  .nav-item.active::before {
+    content: ''; position: absolute; left: 0; top: 6px; bottom: 6px;
+    width: 3px; background: var(--eb-green); border-radius: 0 4px 4px 0;
+  }
+  .nav-item i { font-size: 17px; flex-shrink: 0; }
+  .badge {
+    margin-left: auto; background: var(--eb-green); color: var(--eb-black);
+    font-size: 10px; font-weight: 700; padding: 1px 6px; border-radius: 20px;
+  }
+  .badge.warn { background: var(--eb-warning); }
+
+  /* ── TOPBAR ── */
+  .topbar-title { font-family: var(--font-head); font-weight: 700; font-size: 17px; flex: 1; }
+  .topbar-actions { display: flex; align-items: center; gap: 8px; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 7px 14px; border-radius: 8px; font-size: 13px; font-weight: 500;
+    cursor: pointer; border: 1px solid transparent; font-family: var(--font-body);
+    transition: all 0.15s;
+  }
+  .btn-primary { background: var(--eb-green); color: var(--eb-black); }
+  .btn-primary:hover { background: #00E560; }
+  .btn-ghost { background: transparent; color: var(--eb-muted); border-color: var(--eb-border); }
+  .btn-ghost:hover { background: var(--eb-surface2); color: var(--eb-text); }
+  .btn i { font-size: 15px; }
+  .avatar {
+    width: 32px; height: 32px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--eb-green-dark), var(--eb-green));
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 700; color: var(--eb-black); cursor: pointer;
+  }
+
+  /* ── PAGE SECTIONS ── */
+  .page { display: none; }
+  .page.active { display: block; }
+
+  /* ── SECTION HEADER ── */
+  .section-head {
+    display: flex; align-items: flex-start; justify-content: space-between;
+    margin-bottom: 24px; gap: 16px; flex-wrap: wrap;
+  }
+  .section-head h1 { font-family: var(--font-head); font-size: 22px; font-weight: 800; }
+  .section-head p { color: var(--eb-muted); font-size: 13px; margin-top: 3px; }
+
+  /* ── METRIC CARDS ── */
+  .metrics-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 14px; margin-bottom: 28px; }
+  .metric-card {
+    background: var(--eb-surface); border: 1px solid var(--eb-border);
+    border-radius: 12px; padding: 18px 20px; position: relative; overflow: hidden;
+  }
+  .metric-card.highlight { border-color: var(--eb-border-bright); }
+  .metric-card .m-label { font-size: 11.5px; color: var(--eb-muted); text-transform: uppercase; letter-spacing: 0.06em; font-weight: 500; }
+  .metric-card .m-value { font-family: var(--font-head); font-size: 28px; font-weight: 800; margin: 6px 0 4px; }
+  .metric-card .m-delta { font-size: 12px; }
+  .delta-up { color: var(--eb-green); }
+  .delta-down { color: var(--eb-danger); }
+  .m-icon {
+    position: absolute; right: 16px; top: 16px; font-size: 22px;
+    color: var(--eb-green); opacity: 0.25;
+  }
+
+  /* ── CARDS ── */
+  .card {
+    background: var(--eb-surface); border: 1px solid var(--eb-border);
+    border-radius: 14px; padding: 20px 22px; margin-bottom: 20px;
+  }
+  .card-head {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 18px;
+  }
+  .card-head h2 { font-family: var(--font-head); font-size: 15px; font-weight: 700; }
+  .card-head p { font-size: 12px; color: var(--eb-muted); margin-top: 1px; }
+
+  /* ── TABLE ── */
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th {
+    text-align: left; padding: 10px 14px; font-size: 11px;
+    text-transform: uppercase; letter-spacing: 0.08em; color: var(--eb-muted);
+    border-bottom: 1px solid var(--eb-border); font-weight: 600;
+  }
+  td { padding: 11px 14px; border-bottom: 1px solid var(--eb-border); vertical-align: middle; }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: rgba(255,255,255,0.02); }
+
+  /* ── STATUS PILLS ── */
+  .pill {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 3px 9px; border-radius: 20px; font-size: 11px; font-weight: 600;
+  }
+  .pill-green { background: rgba(0,200,83,0.15); color: #00C853; }
+  .pill-yellow { background: rgba(255,214,0,0.15); color: #FFD600; }
+  .pill-red { background: rgba(255,77,77,0.15); color: #FF4D4D; }
+  .pill-blue { background: rgba(56,182,255,0.15); color: #38B6FF; }
+  .pill-gray { background: rgba(255,255,255,0.07); color: var(--eb-muted); }
+
+  /* ── CHARTS ── */
+  .chart-row { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px; }
+  .chart-single { margin-bottom: 20px; }
+  @media (max-width: 860px) { .chart-row { grid-template-columns: 1fr; } }
+
+  /* ── FORM ELEMENTS ── */
+  .form-group { margin-bottom: 18px; }
+  .form-label { display: block; font-size: 12px; font-weight: 500; color: var(--eb-muted); margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.06em; }
+  input[type=text], input[type=email], input[type=url], input[type=number], select, textarea {
+    width: 100%; background: var(--eb-surface2); border: 1px solid var(--eb-border);
+    border-radius: 8px; color: var(--eb-text); font-family: var(--font-body);
+    font-size: 13.5px; padding: 10px 14px; outline: none;
+    transition: border 0.15s;
+  }
+  input:focus, select:focus, textarea:focus { border-color: var(--eb-green); }
+  select option { background: var(--eb-surface2); }
+  textarea { resize: vertical; min-height: 80px; }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 600px) { .form-row { grid-template-columns: 1fr; } }
+
+  /* ── OFFER CARD ── */
+  .offer-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
+  .offer-card {
+    background: var(--eb-surface); border: 1px solid var(--eb-border);
+    border-radius: 14px; padding: 18px 20px; cursor: pointer;
+    transition: border-color 0.2s, transform 0.15s;
+    position: relative;
+  }
+  .offer-card:hover { border-color: var(--eb-border-bright); transform: translateY(-2px); }
+  .offer-card .oc-type { font-size: 10px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--eb-muted); font-weight: 600; margin-bottom: 8px; }
+  .offer-card .oc-title { font-family: var(--font-head); font-size: 17px; font-weight: 800; margin-bottom: 6px; }
+  .offer-card .oc-bonus { font-size: 28px; font-weight: 800; color: var(--eb-green); font-family: var(--font-head); }
+  .offer-card .oc-meta { font-size: 11.5px; color: var(--eb-muted); margin-top: 10px; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+  .offer-card .oc-actions { margin-top: 16px; display: flex; gap: 8px; }
+
+  /* ── LANDING PAGE PREVIEW ── */
+  .lp-preview {
+    background: var(--eb-surface2); border: 1px solid var(--eb-border);
+    border-radius: 12px; overflow: hidden;
+  }
+  .lp-preview-bar {
+    background: var(--eb-surface3); padding: 8px 14px;
+    display: flex; align-items: center; gap: 10px; border-bottom: 1px solid var(--eb-border);
+  }
+  .lp-preview-dots { display: flex; gap: 5px; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; }
+  .dot-r { background: #FF5F56; }
+  .dot-y { background: #FFBD2E; }
+  .dot-g { background: #27C93F; }
+  .lp-url { flex: 1; background: var(--eb-surface); border-radius: 6px; padding: 4px 10px; font-size: 11.5px; color: var(--eb-muted); }
+  .lp-body { padding: 0; }
+
+  /* ── LANDING PAGE CONTENT ── */
+  .lp-hero {
+    background: linear-gradient(135deg, #0D1F10 0%, #0a1a12 100%);
+    padding: 40px 32px; text-align: center; position: relative; overflow: hidden;
+  }
+  .lp-hero::before {
+    content: '🐘'; position: absolute; font-size: 180px; opacity: 0.04;
+    top: -20px; right: -20px; pointer-events: none; transform: rotate(-15deg);
+  }
+  .lp-hero .lp-brand { font-family: var(--font-head); font-size: 13px; font-weight: 700; color: var(--eb-green); letter-spacing: 0.12em; text-transform: uppercase; margin-bottom: 14px; }
+  .lp-hero h2 { font-family: var(--font-head); font-size: 30px; font-weight: 800; line-height: 1.15; margin-bottom: 8px; }
+  .lp-hero h2 span { color: var(--eb-green); }
+  .lp-hero .lp-sub { font-size: 13.5px; color: rgba(255,255,255,0.6); max-width: 360px; margin: 0 auto 24px; }
+  .lp-bonus-badge {
+    display: inline-block; background: var(--eb-green); color: var(--eb-black);
+    font-family: var(--font-head); font-size: 32px; font-weight: 800;
+    padding: 12px 28px; border-radius: 12px; margin-bottom: 20px;
+  }
+  .lp-bonus-badge small { display: block; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; }
+  .lp-cta {
+    display: inline-block; background: var(--eb-yellow); color: #1a1200;
+    font-family: var(--font-head); font-size: 16px; font-weight: 800;
+    padding: 14px 36px; border-radius: 10px; text-decoration: none; cursor: pointer;
+    letter-spacing: 0.03em; border: none;
+    transition: transform 0.15s, background 0.15s;
+  }
+  .lp-cta:hover { background: #FFE033; transform: scale(1.04); }
+  .lp-features {
+    display: flex; justify-content: center; gap: 20px; flex-wrap: wrap;
+    margin-top: 22px; font-size: 11.5px; color: rgba(255,255,255,0.55);
+  }
+  .lp-features span::before { content: '✓ '; color: var(--eb-green); }
+  .lp-terms { font-size: 10.5px; color: rgba(255,255,255,0.3); margin-top: 14px; }
+
+  /* ── TRACKING ── */
+  .track-item {
+    background: var(--eb-surface2); border: 1px solid var(--eb-border);
+    border-radius: 10px; padding: 14px 18px; margin-bottom: 10px;
+    display: flex; align-items: center; gap: 14px;
+  }
+  .track-item .ti-name { flex: 1; font-weight: 500; font-size: 13.5px; }
+  .track-item .ti-url { font-size: 11.5px; color: var(--eb-muted); font-family: monospace; }
+  code {
+    background: var(--eb-surface3); padding: 2px 7px; border-radius: 5px;
+    font-size: 12px; color: var(--eb-green); font-family: monospace;
+  }
+
+  /* ── ANALYTICS STAT ROW ── */
+  .funnel-bar { margin-bottom: 10px; }
+  .funnel-label { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 4px; }
+  .funnel-label span:first-child { color: var(--eb-muted); }
+  .funnel-track { height: 8px; background: var(--eb-surface3); border-radius: 20px; overflow: hidden; }
+  .funnel-fill { height: 100%; background: var(--eb-green); border-radius: 20px; transition: width 0.5s ease; }
+  .funnel-fill.yellow { background: var(--eb-yellow); }
+  .funnel-fill.blue { background: var(--eb-info); }
+
+  /* ── TABS ── */
+  .tab-row { display: flex; gap: 4px; border-bottom: 1px solid var(--eb-border); margin-bottom: 22px; }
+  .tab {
+    padding: 9px 16px; font-size: 13px; cursor: pointer; color: var(--eb-muted);
+    border-bottom: 2px solid transparent; margin-bottom: -1px; transition: all 0.15s;
+    font-weight: 500;
+  }
+  .tab.active { color: var(--eb-green); border-bottom-color: var(--eb-green); }
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+
+  /* ── NOTIFICATION DOT ── */
+  .notif-dot { width: 7px; height: 7px; background: var(--eb-green); border-radius: 50%; }
+
+  /* ── MISC ── */
+  .divider { border: none; border-top: 1px solid var(--eb-border); margin: 16px 0; }
+  .text-green { color: var(--eb-green); }
+  .text-muted { color: var(--eb-muted); }
+  .monospace { font-family: monospace; font-size: 12px; }
+  .flex { display: flex; align-items: center; gap: 8px; }
+  .ml-auto { margin-left: auto; }
+  .copy-btn {
+    background: var(--eb-surface3); border: 1px solid var(--eb-border);
+    color: var(--eb-muted); border-radius: 6px; padding: 4px 9px;
+    font-size: 11px; cursor: pointer; display: inline-flex; align-items: center; gap: 4px;
+    transition: all 0.15s; font-family: var(--font-body);
+  }
+  .copy-btn:hover { border-color: var(--eb-border-bright); color: var(--eb-green); }
+  .search-box {
+    background: var(--eb-surface2); border: 1px solid var(--eb-border);
+    border-radius: 8px; padding: 8px 14px; display: flex; align-items: center; gap: 8px;
+    flex: 1; max-width: 280px;
+  }
+  .search-box input { background: none; border: none; outline: none; color: var(--eb-text); font-size: 13px; width: 100%; font-family: var(--font-body); }
+  .search-box i { color: var(--eb-muted); font-size: 16px; }
+  .sidebar-footer {
+    margin-top: auto; padding: 14px 12px;
+    border-top: 1px solid var(--eb-border);
+  }
+  .user-row {
+    display: flex; align-items: center; gap: 10px; padding: 8px 10px;
+    border-radius: 8px; cursor: pointer;
+  }
+  .user-row:hover { background: var(--eb-surface2); }
+  .user-name { font-size: 13px; font-weight: 500; }
+  .user-role { font-size: 11px; color: var(--eb-muted); }
+  .progress-mini { height: 4px; background: var(--eb-surface3); border-radius: 20px; overflow: hidden; margin-top: 6px; }
+  .progress-mini-fill { height: 100%; background: var(--eb-green); border-radius: 20px; }
+  .lp-edit-bar {
+    background: var(--eb-surface3); padding: 10px 16px;
+    display: flex; align-items: center; gap: 10px; border-top: 1px solid var(--eb-border);
+    flex-wrap: wrap;
+  }
+  .edit-tab {
+    padding: 5px 12px; background: var(--eb-surface2); border: 1px solid var(--eb-border);
+    border-radius: 6px; font-size: 11.5px; cursor: pointer; color: var(--eb-muted);
+    transition: all 0.15s;
+  }
+  .edit-tab.active { background: var(--eb-green-glow); border-color: var(--eb-border-bright); color: var(--eb-green); }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="logo">
+      <div class="logo-icon">🐘</div>
+      <div class="logo-text">
+        ElephantBet
+        <span>UA Back Office</span>
+      </div>
+    </div>
+
+    <div class="nav-section">
+      <div class="nav-label">Principal</div>
+      <a class="nav-item active" onclick="showPage('dashboard')">
+        <i class="ti ti-layout-dashboard"></i> Dashboard
+      </a>
+      <a class="nav-item" onclick="showPage('analytics')">
+        <i class="ti ti-chart-bar"></i> Analytics
+        <span class="badge">Live</span>
+      </a>
+    </div>
+
+    <div class="nav-section">
+      <div class="nav-label">Marketing</div>
+      <a class="nav-item" onclick="showPage('offers')">
+        <i class="ti ti-gift"></i> Ofertas
+        <span class="badge">4</span>
+      </a>
+      <a class="nav-item" onclick="showPage('landing')">
+        <i class="ti ti-device-desktop"></i> Landing Pages
+      </a>
+      <a class="nav-item" onclick="showPage('tracking')">
+        <i class="ti ti-radar"></i> Tracking & UTM
+      </a>
+      <a class="nav-item" onclick="showPage('creatives')">
+        <i class="ti ti-photo"></i> Criativos
+        <span class="badge warn">3</span>
+      </a>
+    </div>
+
+    <div class="nav-section">
+      <div class="nav-label">Parceiros</div>
+      <a class="nav-item" onclick="showPage('publishers')">
+        <i class="ti ti-users"></i> Publishers
+      </a>
+      <a class="nav-item" onclick="showPage('operators')">
+        <i class="ti ti-building"></i> Operadores
+      </a>
+    </div>
+
+    <div class="nav-section">
+      <div class="nav-label">Sistema</div>
+      <a class="nav-item" onclick="showPage('settings')">
+        <i class="ti ti-settings"></i> Configurações
+      </a>
+    </div>
+
+    <div class="sidebar-footer">
+      <div class="user-row">
+        <div class="avatar">MA</div>
+        <div>
+          <div class="user-name">Marketing Admin</div>
+          <div class="user-role">Gerente de UA</div>
+        </div>
+        <i class="ti ti-dots-vertical ml-auto" style="color:var(--eb-muted);font-size:16px;"></i>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <div class="main">
+    <!-- TOPBAR -->
+    <div class="topbar">
+      <div class="topbar-title" id="topbar-title">Dashboard</div>
+      <div class="topbar-actions">
+        <div class="search-box">
+          <i class="ti ti-search"></i>
+          <input type="text" placeholder="Pesquisar...">
+        </div>
+        <button class="btn btn-ghost">
+          <i class="ti ti-bell"></i>
+        </button>
+        <button class="btn btn-primary" id="main-action-btn" onclick="handleMainAction()">
+          <i class="ti ti-plus"></i> Nova Oferta
+        </button>
+        <div class="avatar">MA</div>
+      </div>
+    </div>
+
+    <!-- CONTENT -->
+    <div class="content">
+
+      <!-- ═══════════════════════════════════════════
+           DASHBOARD
+      ══════════════════════════════════════════════ -->
+      <div class="page active" id="page-dashboard">
+        <div class="section-head">
+          <div>
+            <h1>Visão Geral</h1>
+            <p>Bem-vindo de volta. Hoje é <span id="today-date"></span>.</p>
+          </div>
+          <div class="flex">
+            <select style="width:auto;">
+              <option>Últimos 7 dias</option>
+              <option>Últimos 30 dias</option>
+              <option>Este mês</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="metrics-grid">
+          <div class="metric-card highlight">
+            <i class="ti ti-users m-icon"></i>
+            <div class="m-label">Novos Registos</div>
+            <div class="m-value text-green">2.847</div>
+            <div class="m-delta delta-up"><i class="ti ti-trending-up"></i> +18.4% vs semana anterior</div>
+          </div>
+          <div class="metric-card">
+            <i class="ti ti-currency-dollar m-icon"></i>
+            <div class="m-label">Primeiros Depósitos</div>
+            <div class="m-value">1.293</div>
+            <div class="m-delta delta-up"><i class="ti ti-trending-up"></i> +12.1%</div>
+          </div>
+          <div class="metric-card">
+            <i class="ti ti-percentage m-icon"></i>
+            <div class="m-label">Taxa de Conversão</div>
+            <div class="m-value">45.4%</div>
+            <div class="m-delta delta-up"><i class="ti ti-trending-up"></i> +2.3pp</div>
+          </div>
+          <div class="metric-card">
+            <i class="ti ti-coin m-icon"></i>
+            <div class="m-label">Custo por Registo</div>
+            <div class="m-value">$3.20</div>
+            <div class="m-delta delta-down"><i class="ti ti-trending-down"></i> +$0.40</div>
+          </div>
+          <div class="metric-card">
+            <i class="ti ti-chart-line m-icon"></i>
+            <div class="m-label">Cliques Totais</div>
+            <div class="m-value">87.4K</div>
+            <div class="m-delta delta-up"><i class="ti ti-trending-up"></i> +31.2%</div>
+          </div>
+          <div class="metric-card">
+            <i class="ti ti-eye m-icon"></i>
+            <div class="m-label">Impressões</div>
+            <div class="m-value">1.2M</div>
+            <div class="m-delta delta-up"><i class="ti ti-trending-up"></i> +8.7%</div>
+          </div>
+        </div>
+
+        <div class="chart-row">
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h2>Registos por Dia</h2>
+                <p>Últimos 14 dias</p>
+              </div>
+            </div>
+            <div style="position:relative;height:200px;">
+              <canvas id="regChart" role="img" aria-label="Gráfico de registos diários">Registos dos últimos 14 dias.</canvas>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h2>Canais de Tráfego</h2>
+                <p>Distribuição por fonte</p>
+              </div>
+            </div>
+            <div style="position:relative;height:200px;">
+              <canvas id="channelChart" role="img" aria-label="Gráfico de canais de tráfego">Distribuição de canais.</canvas>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div><h2>Top Campanhas Ativas</h2></div>
+            <button class="btn btn-ghost" style="font-size:12px;" onclick="showPage('offers')">Ver todas <i class="ti ti-arrow-right"></i></button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Campanha</th>
+                  <th>Canal</th>
+                  <th>Cliques</th>
+                  <th>Registos</th>
+                  <th>Conv.</th>
+                  <th>CPR</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Bónus Boas-Vindas 100%</strong></td>
+                  <td><span class="pill pill-blue">Facebook</span></td>
+                  <td>24.3K</td>
+                  <td>892</td>
+                  <td class="text-green">3.7%</td>
+                  <td>$2.80</td>
+                  <td><span class="pill pill-green">● Ativa</span></td>
+                </tr>
+                <tr>
+                  <td><strong>Free Bet Angola #3</strong></td>
+                  <td><span class="pill pill-yellow">WhatsApp</span></td>
+                  <td>18.7K</td>
+                  <td>734</td>
+                  <td class="text-green">3.9%</td>
+                  <td>$2.15</td>
+                  <td><span class="pill pill-green">● Ativa</span></td>
+                </tr>
+                <tr>
+                  <td><strong>Recarga 50% Futebol</strong></td>
+                  <td><span class="pill pill-blue">Google</span></td>
+                  <td>11.2K</td>
+                  <td>421</td>
+                  <td>3.8%</td>
+                  <td>$3.40</td>
+                  <td><span class="pill pill-green">● Ativa</span></td>
+                </tr>
+                <tr>
+                  <td><strong>Cashback Semana</strong></td>
+                  <td><span class="pill pill-gray">Orgânico</span></td>
+                  <td>6.4K</td>
+                  <td>198</td>
+                  <td>3.1%</td>
+                  <td>$1.20</td>
+                  <td><span class="pill pill-yellow">● Pausada</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="chart-row">
+          <div class="card">
+            <div class="card-head"><div><h2>Funil de Conversão</h2><p>Esta semana</p></div></div>
+            <div class="funnel-bar">
+              <div class="funnel-label"><span>Impressões</span><span>1.24M</span></div>
+              <div class="funnel-track"><div class="funnel-fill" style="width:100%"></div></div>
+            </div>
+            <div class="funnel-bar">
+              <div class="funnel-label"><span>Cliques</span><span>87.4K</span></div>
+              <div class="funnel-track"><div class="funnel-fill yellow" style="width:70%"></div></div>
+            </div>
+            <div class="funnel-bar">
+              <div class="funnel-label"><span>Registos</span><span>2.847</span></div>
+              <div class="funnel-track"><div class="funnel-fill blue" style="width:32%"></div></div>
+            </div>
+            <div class="funnel-bar">
+              <div class="funnel-label"><span>Primeiros Depósitos</span><span>1.293</span></div>
+              <div class="funnel-track"><div class="funnel-fill" style="width:16%"></div></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-head"><div><h2>Top Países</h2><p>Por registos</p></div></div>
+            <table style="font-size:13px;">
+              <tr>
+                <td style="padding:8px 4px;">🇦🇴 Angola (Luanda)</td>
+                <td style="text-align:right; color:var(--eb-green); font-weight:600;">1.842</td>
+                <td style="padding-left:12px; width:80px;">
+                  <div class="progress-mini"><div class="progress-mini-fill" style="width:100%"></div></div>
+                </td>
+              </tr>
+              <tr>
+                <td style="padding:8px 4px;">🇦🇴 Angola (Huambo)</td>
+                <td style="text-align:right;">412</td>
+                <td style="padding-left:12px;">
+                  <div class="progress-mini"><div class="progress-mini-fill" style="width:22%"></div></div>
+                </td>
+              </tr>
+              <tr>
+                <td style="padding:8px 4px;">🇦🇴 Angola (Benguela)</td>
+                <td style="text-align:right;">318</td>
+                <td style="padding-left:12px;">
+                  <div class="progress-mini"><div class="progress-mini-fill" style="width:17%"></div></div>
+                </td>
+              </tr>
+              <tr>
+                <td style="padding:8px 4px;">🇦🇴 Angola (Outros)</td>
+                <td style="text-align:right;">275</td>
+                <td style="padding-left:12px;">
+                  <div class="progress-mini"><div class="progress-mini-fill" style="width:14%"></div></div>
+                </td>
+              </tr>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══════════════════════════════════════════
+           ANALYTICS
+      ══════════════════════════════════════════════ -->
+      <div class="page" id="page-analytics">
+        <div class="section-head">
+          <div><h1>Analytics</h1><p>Performance detalhada por campanha e canal</p></div>
+          <div class="flex">
+            <select style="width:auto;"><option>Este mês</option><option>Mês passado</option><option>Personalizado</option></select>
+            <button class="btn btn-ghost"><i class="ti ti-download"></i> Exportar</button>
+          </div>
+        </div>
+        <div class="metrics-grid">
+          <div class="metric-card highlight">
+            <div class="m-label">Receita Atribuída</div>
+            <div class="m-value text-green">$48.2K</div>
+            <div class="m-delta delta-up">+22% vs mês passado</div>
+          </div>
+          <div class="metric-card">
+            <div class="m-label">ROI Médio</div>
+            <div class="m-value">340%</div>
+            <div class="m-delta delta-up">+15pp</div>
+          </div>
+          <div class="metric-card">
+            <div class="m-label">ARPU</div>
+            <div class="m-value">$37.20</div>
+            <div class="m-delta delta-up">+$4.10</div>
+          </div>
+          <div class="metric-card">
+            <div class="m-label">Retenção 7d</div>
+            <div class="m-value">62%</div>
+            <div class="m-delta delta-down">-3pp</div>
+          </div>
+        </div>
+        <div class="chart-single card">
+          <div class="card-head"><div><h2>Registos vs Depósitos (30d)</h2></div></div>
+          <div style="position:relative;height:260px;">
+            <canvas id="anaChart" role="img" aria-label="Registos vs Depósitos nos últimos 30 dias">Gráfico comparativo.</canvas>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head"><div><h2>Performance por Canal</h2></div></div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Canal</th><th>Impressões</th><th>Cliques</th><th>CTR</th><th>Registos</th><th>FTD</th><th>Custo Total</th><th>ROI</th></tr></thead>
+              <tbody>
+                <tr><td><span class="pill pill-blue">Facebook Ads</span></td><td>620K</td><td>42.1K</td><td>6.8%</td><td>1.342</td><td>621</td><td>$3.840</td><td class="text-green">380%</td></tr>
+                <tr><td><span class="pill pill-yellow">WhatsApp</span></td><td>180K</td><td>22.3K</td><td>12.4%</td><td>891</td><td>389</td><td>$1.920</td><td class="text-green">420%</td></tr>
+                <tr><td><span class="pill pill-blue">Google Ads</span></td><td>310K</td><td>14.8K</td><td>4.8%</td><td>421</td><td>187</td><td>$1.430</td><td>290%</td></tr>
+                <tr><td><span class="pill pill-gray">Orgânico/SEO</span></td><td>130K</td><td>8.2K</td><td>6.3%</td><td>193</td><td>96</td><td>$0</td><td class="text-green">∞</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══════════════════════════════════════════
+           OFERTAS
+      ══════════════════════════════════════════════ -->
+      <div class="page" id="page-offers">
+        <div class="section-head">
+          <div><h1>Ofertas de Bónus</h1><p>Gerencie e publique ofertas de aquisição</p></div>
+          <button class="btn btn-primary" onclick="showPage('offer-editor')"><i class="ti ti-plus"></i> Criar Oferta</button>
+        </div>
+
+        <div class="tab-row">
+          <div class="tab active" onclick="switchTab(this,'offers')">Todas (4)</div>
+          <div class="tab" onclick="switchTab(this,'offers')">Ativas (3)</div>
+          <div class="tab" onclick="switchTab(this,'offers')">Pausadas (1)</div>
+          <div class="tab" onclick="switchTab(this,'offers')">Rascunhos (0)</div>
+        </div>
+
+        <div class="offer-grid">
+          <div class="offer-card">
+            <div class="oc-type">Bónus de Boas-Vindas</div>
+            <div class="oc-title">Bónus 100% Primeiro Depósito</div>
+            <div class="oc-bonus">100% até 10.000 AOA</div>
+            <div class="oc-meta">
+              <span class="pill pill-green">● Ativa</span>
+              <span>Rollover: 5x</span>
+              <span>Exp: 30 dias</span>
+            </div>
+            <div class="oc-actions">
+              <button class="btn btn-ghost" onclick="showPage('landing')"><i class="ti ti-eye"></i> Preview</button>
+              <button class="btn btn-ghost" onclick="showPage('offer-editor')"><i class="ti ti-edit"></i> Editar</button>
+              <button class="btn btn-ghost"><i class="ti ti-copy"></i></button>
+            </div>
+          </div>
+          <div class="offer-card">
+            <div class="oc-type">Free Bet</div>
+            <div class="oc-title">Aposta Grátis de Boas-Vindas</div>
+            <div class="oc-bonus">500 AOA Grátis</div>
+            <div class="oc-meta">
+              <span class="pill pill-green">● Ativa</span>
+              <span>Sem depósito</span>
+              <span>Exp: 7 dias</span>
+            </div>
+            <div class="oc-actions">
+              <button class="btn btn-ghost" onclick="showPage('landing')"><i class="ti ti-eye"></i> Preview</button>
+              <button class="btn btn-ghost" onclick="showPage('offer-editor')"><i class="ti ti-edit"></i> Editar</button>
+              <button class="btn btn-ghost"><i class="ti ti-copy"></i></button>
+            </div>
+          </div>
+          <div class="offer-card">
+            <div class="oc-type">Recarga</div>
+            <div class="oc-title">Recarga de Sexta-Feira</div>
+            <div class="oc-bonus">50% todo Sábado</div>
+            <div class="oc-meta">
+              <span class="pill pill-green">● Ativa</span>
+              <span>Recorrente</span>
+              <span>Min: 500 AOA</span>
+            </div>
+            <div class="oc-actions">
+              <button class="btn btn-ghost" onclick="showPage('landing')"><i class="ti ti-eye"></i> Preview</button>
+              <button class="btn btn-ghost" onclick="showPage('offer-editor')"><i class="ti ti-edit"></i> Editar</button>
+              <button class="btn btn-ghost"><i class="ti ti-copy"></i></button>
+            </div>
+          </div>
+          <div class="offer-card">
+            <div class="oc-type">Cashback</div>
+            <div class="oc-title">Cashback Semanal VIP</div>
+            <div class="oc-bonus">10% Cashback</div>
+            <div class="oc-meta">
+              <span class="pill pill-yellow">● Pausada</span>
+              <span>Jogadores VIP</span>
+            </div>
+            <div class="oc-actions">
+              <button class="btn btn-ghost" onclick="showPage('landing')"><i class="ti ti-eye"></i> Preview</button>
+              <button class="btn btn-ghost" onclick="showPage('offer-editor')"><i class="ti ti-edit"></i> Editar</button>
+              <button class="btn btn-ghost"><i class="ti ti-copy"></i></button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══════════════════════════════════════════
+           OFFER EDITOR
+      ══════════════════════════════════════════════ -->
+      <div class="page" id="page-offer-editor">
+        <div class="section-head">
+          <div><h1>Editor de Oferta</h1><p>Configure todos os parâmetros da campanha</p></div>
+          <div class="flex">
+            <button class="btn btn-ghost" onclick="showPage('offers')"><i class="ti ti-arrow-left"></i> Voltar</button>
+            <button class="btn btn-primary" onclick="alert('Oferta guardada com sucesso!')"><i class="ti ti-device-floppy"></i> Guardar</button>
+          </div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 340px;gap:20px;">
+          <div>
+            <div class="card">
+              <div class="card-head"><div><h2>Informações da Oferta</h2></div></div>
+              <div class="form-group">
+                <label class="form-label">Nome da Campanha</label>
+                <input type="text" value="Bónus Boas-Vindas 100%" placeholder="Ex: Free Bet Angola Q3">
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label">Tipo de Bónus</label>
+                  <select>
+                    <option>Bónus de Depósito (%)</option>
+                    <option>Free Bet (valor fixo)</option>
+                    <option>Cashback (%)</option>
+                    <option>Sem Depósito</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Valor do Bónus</label>
+                  <input type="text" value="100%" placeholder="Ex: 100% ou 500 AOA">
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label">Depósito Mínimo (AOA)</label>
+                  <input type="number" value="1000">
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Bónus Máximo (AOA)</label>
+                  <input type="number" value="10000">
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label">Rollover</label>
+                  <input type="text" value="5x" placeholder="Ex: 5x">
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Validade</label>
+                  <input type="text" value="30 dias">
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Termos e Condições</label>
+                <textarea>Bónus de 100% no primeiro depósito, até 10.000 AOA. Rollover de 5x aplicado ao bónus. Válido por 30 dias. Jogadores maiores de 18 anos. Apenas residentes em Angola. Apostas em desporto com odds mínimas de 1.70.</textarea>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-head"><div><h2>Configuração da Landing Page</h2></div></div>
+              <div class="form-group">
+                <label class="form-label">Título Principal</label>
+                <input type="text" value="RECEBE ATÉ 10.000 AOA DE BÓNUS">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Subtítulo</label>
+                <input type="text" value="Regista-te agora e duplica o teu primeiro depósito com ElephantBet">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Texto do Botão CTA</label>
+                <input type="text" value="REGISTAR E RECEBER BÓNUS">
+              </div>
+              <div class="form-group">
+                <label class="form-label">URL de Destino (com tracking)</label>
+                <input type="url" value="https://elephantbetzone.com/app/register?utm_source=fb&utm_medium=paid&utm_campaign=welcome_bonus&offer=wb100">
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <div class="card">
+              <div class="card-head"><div><h2>Canais de Distribuição</h2></div></div>
+              <div style="display:flex;flex-direction:column;gap:10px;">
+                <label style="display:flex;align-items:center;gap:10px;cursor:pointer;font-size:13.5px;">
+                  <input type="checkbox" checked style="width:auto;"> <i class="ti ti-brand-facebook" style="color:#1877F2;font-size:17px;"></i> Facebook / Instagram
+                </label>
+                <label style="display:flex;align-items:center;gap:10px;cursor:pointer;font-size:13.5px;">
+                  <input type="checkbox" checked style="width:auto;"> <i class="ti ti-brand-whatsapp" style="color:#25D366;font-size:17px;"></i> WhatsApp
+                </label>
+                <label style="display:flex;align-items:center;gap:10px;cursor:pointer;font-size:13.5px;">
+                  <input type="checkbox" style="width:auto;"> <i class="ti ti-brand-google" style="color:#4285F4;font-size:17px;"></i> Google Ads
+                </label>
+                <label style="display:flex;align-items:center;gap:10px;cursor:pointer;font-size:13.5px;">
+                  <input type="checkbox" style="width:auto;"> <i class="ti ti-device-mobile-message" style="color:var(--eb-green);font-size:17px;"></i> SMS
+                </label>
+              </div>
+              <hr class="divider">
+              <div class="form-group">
+                <label class="form-label">Publisher Atribuído</label>
+                <select>
+                  <option>Todos os Publishers</option>
+                  <option>SportsTalk Angola</option>
+                  <option>FutebolAngola.net</option>
+                  <option>BetAffiliate AOA</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-head"><div><h2>Orçamento</h2></div></div>
+              <div class="form-group">
+                <label class="form-label">Orçamento Diário (USD)</label>
+                <input type="number" value="200">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Orçamento Total (USD)</label>
+                <input type="number" value="5000">
+              </div>
+              <div class="form-group">
+                <label class="form-label">CPA Target (USD)</label>
+                <input type="number" value="4.50">
+              </div>
+              <button class="btn btn-primary" style="width:100%;justify-content:center;" onclick="showPage('landing')">
+                <i class="ti ti-eye"></i> Pré-visualizar Landing Page
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══════════════════════════════════════════
+           LANDING PAGE PREVIEW
+      ══════════════════════════════════════════════ -->
+      <div class="page" id="page-landing">
+        <div class="section-head">
+          <div><h1>Landing Pages</h1><p>Pré-visualize e publique a sua landing page</p></div>
+          <div class="flex">
+            <button class="btn btn-ghost" onclick="showPage('offers')"><i class="ti ti-arrow-left"></i> Voltar</button>
+            <button class="btn btn-ghost"><i class="ti ti-code"></i> Ver Código</button>
+            <button class="btn btn-primary" onclick="alert('Landing Page publicada!\n\nURL: https://elephantbetzone.com/lp/wb100\n\nCopie o link e partilhe nas campanhas.')">
+              <i class="ti ti-rocket"></i> Publicar
+            </button>
+          </div>
+        </div>
+
+        <div class="flex" style="margin-bottom:16px;gap:12px;flex-wrap:wrap;">
+          <div class="edit-tab active" onclick="setEditTab(this,'preview')">Preview</div>
+          <div class="edit-tab" onclick="setEditTab(this,'mobile')">Mobile</div>
+          <div class="edit-tab" onclick="setEditTab(this,'variants')">Variantes A/B</div>
+          <div class="edit-tab" onclick="setEditTab(this,'code')">Código HTML</div>
+        </div>
+
+        <div class="lp-preview">
+          <div class="lp-preview-bar">
+            <div class="lp-preview-dots">
+              <div class="dot dot-r"></div>
+              <div class="dot dot-y"></div>
+              <div class="dot dot-g"></div>
+            </div>
+            <div class="lp-url">elephantbetzone.com/lp/wb100?utm_source=fb&utm_campaign=welcome_bonus</div>
+            <button class="copy-btn" onclick="copyUrl()"><i class="ti ti-copy"></i> Copiar URL</button>
+          </div>
+          <div class="lp-body">
+            <div class="lp-hero">
+              <div class="lp-brand">🐘 ElephantBet Angola</div>
+              <h2>RECEBE ATÉ<br><span>10.000 AOA</span><br>DE BÓNUS</h2>
+              <p class="lp-sub">Regista-te agora e duplica o teu primeiro depósito. Sem complicações, direto ao jogo.</p>
+              <div class="lp-bonus-badge">
+                <small>Bónus de Boas-Vindas</small>
+                100% no 1.º Depósito
+              </div>
+              <br>
+              <button class="lp-cta" onclick="alert('CTA clicado! O jogador seria redirecionado para o registo.')">
+                🏆 REGISTAR E RECEBER BÓNUS
+              </button>
+              <div class="lp-features">
+                <span>Registo em 2 minutos</span>
+                <span>Depósito seguro</span>
+                <span>Saque rápido</span>
+                <span>Suporte 24/7</span>
+              </div>
+              <div class="lp-terms">*T&C aplicam-se. +18. Jogo Responsável. Rollover 5x. Válido 30 dias.</div>
+            </div>
+
+            <div style="background:var(--eb-surface2);padding:24px 32px;">
+              <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:16px;margin-bottom:24px;">
+                <div style="text-align:center;padding:16px;background:var(--eb-surface);border-radius:10px;border:1px solid var(--eb-border);">
+                  <div style="font-size:26px;margin-bottom:6px;">⚽</div>
+                  <div style="font-family:var(--font-head);font-weight:700;font-size:13px;">Futebol</div>
+                  <div style="font-size:11px;color:var(--eb-muted);">Apostas ao Vivo</div>
+                </div>
+                <div style="text-align:center;padding:16px;background:var(--eb-surface);border-radius:10px;border:1px solid var(--eb-border);">
+                  <div style="font-size:26px;margin-bottom:6px;">🎰</div>
+                  <div style="font-family:var(--font-head);font-weight:700;font-size:13px;">Casino</div>
+                  <div style="font-size:11px;color:var(--eb-muted);">500+ Slots</div>
+                </div>
+                <div style="text-align:center;padding:16px;background:var(--eb-surface);border-radius:10px;border:1px solid var(--eb-border);">
+                  <div style="font-size:26px;margin-bottom:6px;">📱</div>
+                  <div style="font-family:var(--font-head);font-weight:700;font-size:13px;">App Mobile</div>
+                  <div style="font-size:11px;color:var(--eb-muted);">iOS & Android</div>
+                </div>
+                <div style="text-align:center;padding:16px;background:var(--eb-surface);border-radius:10px;border:1px solid var(--eb-border);">
+                  <div style="font-size:26px;margin-bottom:6px;">💳</div>
+                  <div style="font-family:var(--font-head);font-weight:700;font-size:13px;">Pagamentos</div>
+                  <div style="font-size:11px;color:var(--eb-muted);">Multicaixa Express</div>
+                </div>
+              </div>
+              <div style="text-align:center;">
+                <button class="lp-cta" onclick="alert('CTA clicado!')">COMEÇAR AGORA →</button>
+              </div>
+            </div>
+          </div>
+          <div class="lp-edit-bar">
+            <span style="font-size:12px;color:var(--eb-muted);">Variante:</span>
+            <div class="edit-tab active">A — Bónus Hero</div>
+            <div class="edit-tab" onclick="alert('Variante B: teste A/B em progresso.\n\nVariante A: 52% conv.\nVariante B: 48% conv.')">B — Free Bet</div>
+            <div style="margin-left:auto;font-size:12px;color:var(--eb-muted);">
+              <i class="ti ti-chart-bar"></i> A/B Split: 50/50
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══════════════════════════════════════════
+           TRACKING
+      ══════════════════════════════════════════════ -->
+      <div class="page" id="page-tracking">
+        <div class="section-head">
+          <div><h1>Tracking & UTM</h1><p>Gerencie links de rastreamento para todas as campanhas</p></div>
+          <button class="btn btn-primary" onclick="generateUTM()"><i class="ti ti-link"></i> Gerar UTM</button>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><div><h2>Gerador de Links UTM</h2></div></div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">URL Base</label>
+              <input type="url" id="utmBase" value="https://elephantbetzone.com/app/register" placeholder="https://...">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Campanha (utm_campaign)</label>
+              <input type="text" id="utmCampaign" value="welcome_bonus_q3" placeholder="Ex: welcome_bonus">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Fonte (utm_source)</label>
+              <select id="utmSource">
+                <option value="facebook">facebook</option>
+                <option value="whatsapp">whatsapp</option>
+                <option value="google">google</option>
+                <option value="sms">sms</option>
+                <option value="organic">organic</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Meio (utm_medium)</label>
+              <select id="utmMedium">
+                <option value="paid_social">paid_social</option>
+                <option value="cpc">cpc</option>
+                <option value="affiliate">affiliate</option>
+                <option value="sms">sms</option>
+                <option value="organic">organic</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Publisher ID</label>
+              <input type="text" id="utmPublisher" placeholder="Ex: pub_001" value="pub_sportstalk">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Variante (utm_content)</label>
+              <input type="text" id="utmContent" placeholder="Ex: banner_a" value="hero_banner_v1">
+            </div>
+          </div>
+          <button class="btn btn-primary" onclick="generateUTM()" style="margin-bottom:16px;">
+            <i class="ti ti-wand"></i> Gerar Link
+          </button>
+          <div id="utm-result" style="background:var(--eb-surface2);border:1px solid var(--eb-border);border-radius:8px;padding:14px;display:none;">
+            <div style="font-size:11px;color:var(--eb-muted);margin-bottom:6px;text-transform:uppercase;letter-spacing:0.06em;">Link Gerado</div>
+            <div id="utm-link" style="font-family:monospace;font-size:12px;color:var(--eb-green);word-break:break-all;"></div>
+            <div style="margin-top:10px;display:flex;gap:8px;">
+              <button class="copy-btn" onclick="copyUTM()"><i class="ti ti-copy"></i> Copiar</button>
+              <button class="copy-btn" onclick="alert('QR Code gerado!')"><i class="ti ti-qrcode"></i> Gerar QR Code</button>
+              <button class="copy-btn" onclick="alert('Adicionado às campanhas ativas!')"><i class="ti ti-plus"></i> Adicionar Campanha</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><div><h2>Links Ativos</h2><p>Clique para copiar</p></div></div>
+          <div id="tracking-list">
+            <div class="track-item">
+              <div style="flex:1;">
+                <div class="ti-name">Facebook — Bónus Boas-Vindas</div>
+                <div class="ti-url">elephantbetzone.com/app/register?utm_source=facebook&utm_medium=paid_social&utm_campaign=welcome_bonus&pub=pub_001</div>
+              </div>
+              <span class="pill pill-blue">4.2K cliques</span>
+              <button class="copy-btn" onclick="copiedFeedback(this)"><i class="ti ti-copy"></i> Copiar</button>
+            </div>
+            <div class="track-item">
+              <div style="flex:1;">
+                <div class="ti-name">WhatsApp — Free Bet Angola</div>
+                <div class="ti-url">elephantbetzone.com/app/register?utm_source=whatsapp&utm_medium=affiliate&utm_campaign=freebet_ao&pub=pub_002</div>
+              </div>
+              <span class="pill pill-green">8.7K cliques</span>
+              <button class="copy-btn" onclick="copiedFeedback(this)"><i class="ti ti-copy"></i> Copiar</button>
+            </div>
+            <div class="track-item">
+              <div style="flex:1;">
+                <div class="ti-name">Google — Recarga 50%</div>
+                <div class="ti-url">elephantbetzone.com/app/register?utm_source=google&utm_medium=cpc&utm_campaign=reload_50&pub=pub_google</div>
+              </div>
+              <span class="pill pill-yellow">2.1K cliques</span>
+              <button class="copy-btn" onclick="copiedFeedback(this)"><i class="ti ti-copy"></i> Copiar</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══════════════════════════════════════════
+           CRIATIVOS
+      ══════════════════════════════════════════════ -->
+      <div class="page" id="page-creatives">
+        <div class="section-head">
+          <div><h1>Biblioteca de Criativos</h1><p>Banners, vídeos e assets para campanhas</p></div>
+          <button class="btn btn-primary"><i class="ti ti-upload"></i> Carregar Criativo</button>
+        </div>
+        <div class="metrics-grid">
+          <div class="metric-card"><div class="m-label">Total Assets</div><div class="m-value">47</div></div>
+          <div class="metric-card"><div class="m-label">Em Uso</div><div class="m-value text-green">23</div></div>
+          <div class="metric-card"><div class="m-label">Para Rever</div><div class="m-value" style="color:var(--eb-warning);">3</div></div>
+          <div class="metric-card"><div class="m-label">Melhor CTR</div><div class="m-value">7.4%</div></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><div><h2>Assets Recentes</h2></div></div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Nome</th><th>Tipo</th><th>Tamanho</th><th>Campanha</th><th>CTR</th><th>Status</th><th></th></tr></thead>
+              <tbody>
+                <tr>
+                  <td style="font-weight:500;">banner_welcome_1200x628.jpg</td>
+                  <td><span class="pill pill-blue">Banner</span></td>
+                  <td>1200×628</td>
+                  <td>Bónus Boas-Vindas</td>
+                  <td class="text-green">7.4%</td>
+                  <td><span class="pill pill-green">● Aprovado</span></td>
+                  <td><button class="copy-btn">Usar</button></td>
+                </tr>
+                <tr>
+                  <td style="font-weight:500;">video_freebet_15s.mp4</td>
+                  <td><span class="pill pill-green">Vídeo</span></td>
+                  <td>1080×1920</td>
+                  <td>Free Bet Angola</td>
+                  <td class="text-green">5.2%</td>
+                  <td><span class="pill pill-green">● Aprovado</span></td>
+                  <td><button class="copy-btn">Usar</button></td>
+                </tr>
+                <tr>
+                  <td style="font-weight:500;">banner_reload_300x250.jpg</td>
+                  <td><span class="pill pill-blue">Banner</span></td>
+                  <td>300×250</td>
+                  <td>Recarga 50%</td>
+                  <td>3.1%</td>
+                  <td><span class="pill pill-yellow">● Rever</span></td>
+                  <td><button class="copy-btn">Usar</button></td>
+                </tr>
+                <tr>
+                  <td style="font-weight:500;">story_cashback_1080x1920.jpg</td>
+                  <td><span class="pill pill-blue">Story</span></td>
+                  <td>1080×1920</td>
+                  <td>Cashback VIP</td>
+                  <td>4.8%</td>
+                  <td><span class="pill pill-yellow">● Rever</span></td>
+                  <td><button class="copy-btn">Usar</button></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══════════════════════════════════════════
+           PUBLISHERS
+      ══════════════════════════════════════════════ -->
+      <div class="page" id="page-publishers">
+        <div class="section-head">
+          <div><h1>Publishers / Afiliados</h1><p>Gestão de parceiros de tráfego</p></div>
+          <button class="btn btn-primary"><i class="ti ti-user-plus"></i> Adicionar Publisher</button>
+        </div>
+        <div class="metrics-grid">
+          <div class="metric-card"><div class="m-label">Total Publishers</div><div class="m-value">12</div></div>
+          <div class="metric-card highlight"><div class="m-label">Ativos</div><div class="m-value text-green">9</div></div>
+          <div class="metric-card"><div class="m-label">Comissões Pendentes</div><div class="m-value">$1.240</div></div>
+          <div class="metric-card"><div class="m-label">FTDs Este Mês</div><div class="m-value">847</div></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><div><h2>Top Publishers</h2></div></div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Publisher</th><th>ID</th><th>Modelo</th><th>Cliques</th><th>FTDs</th><th>Comissão</th><th>Status</th></tr></thead>
+              <tbody>
+                <tr>
+                  <td><strong>SportsTalk Angola</strong><br><small style="color:var(--eb-muted);">sportstalk.ao</small></td>
+                  <td><code>pub_001</code></td>
+                  <td><span class="pill pill-green">CPA $4.50</span></td>
+                  <td>22.4K</td>
+                  <td class="text-green">389</td>
+                  <td>$1.750</td>
+                  <td><span class="pill pill-green">● Ativo</span></td>
+                </tr>
+                <tr>
+                  <td><strong>FutebolAngola.net</strong><br><small style="color:var(--eb-muted);">futebolangola.net</small></td>
+                  <td><code>pub_002</code></td>
+                  <td><span class="pill pill-blue">RevShare 25%</span></td>
+                  <td>14.7K</td>
+                  <td>241</td>
+                  <td>$890</td>
+                  <td><span class="pill pill-green">● Ativo</span></td>
+                </tr>
+                <tr>
+                  <td><strong>BetAffiliate AOA</strong><br><small style="color:var(--eb-muted);">betaffiliate.ao</small></td>
+                  <td><code>pub_003</code></td>
+                  <td><span class="pill pill-green">CPA $4.00</span></td>
+                  <td>9.2K</td>
+                  <td>187</td>
+                  <td>$748</td>
+                  <td><span class="pill pill-green">● Ativo</span></td>
+                </tr>
+                <tr>
+                  <td><strong>AngolaVip Telegram</strong><br><small style="color:var(--eb-muted);">t.me/angolavip</small></td>
+                  <td><code>pub_004</code></td>
+                  <td><span class="pill pill-blue">Híbrido</span></td>
+                  <td>5.8K</td>
+                  <td>98</td>
+                  <td>$392</td>
+                  <td><span class="pill pill-yellow">● Pausado</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══════════════════════════════════════════
+           OPERATORS
+      ══════════════════════════════════════════════ -->
+      <div class="page" id="page-operators">
+        <div class="section-head">
+          <div><h1>Operadores</h1><p>Configuração de operadores e mercados</p></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><div><h2>ElephantBet Angola</h2><p>Operador principal</p></div><span class="pill pill-green">● Conectado</span></div>
+          <div class="form-row">
+            <div>
+              <div class="m-label" style="font-size:11px;color:var(--eb-muted);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:4px;">URL do Registo</div>
+              <code>https://elephantbetzone.com/app/register</code>
+            </div>
+            <div>
+              <div class="m-label" style="font-size:11px;color:var(--eb-muted);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:4px;">Moeda</div>
+              <strong>AOA — Kwanza Angolano</strong>
+            </div>
+          </div>
+          <hr class="divider">
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:12px;margin-top:4px;">
+            <div style="text-align:center;padding:14px;background:var(--eb-surface2);border-radius:8px;border:1px solid var(--eb-border);">
+              <div style="font-size:20px;margin-bottom:4px;">⚽</div>
+              <div style="font-size:12px;font-weight:600;">Desporto</div>
+              <div style="font-size:10px;color:var(--eb-muted);">Ativo</div>
+            </div>
+            <div style="text-align:center;padding:14px;background:var(--eb-surface2);border-radius:8px;border:1px solid var(--eb-border);">
+              <div style="font-size:20px;margin-bottom:4px;">🎰</div>
+              <div style="font-size:12px;font-weight:600;">Casino</div>
+              <div style="font-size:10px;color:var(--eb-muted);">Ativo</div>
+            </div>
+            <div style="text-align:center;padding:14px;background:var(--eb-surface2);border-radius:8px;border:1px solid var(--eb-border);">
+              <div style="font-size:20px;margin-bottom:4px;">🃏</div>
+              <div style="font-size:12px;font-weight:600;">Live Casino</div>
+              <div style="font-size:10px;color:var(--eb-muted);">Ativo</div>
+            </div>
+            <div style="text-align:center;padding:14px;background:var(--eb-surface2);border-radius:8px;border:1px solid var(--eb-border);">
+              <div style="font-size:20px;margin-bottom:4px;">📱</div>
+              <div style="font-size:12px;font-weight:600;">App</div>
+              <div style="font-size:10px;color:var(--eb-muted);">iOS / Android</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══════════════════════════════════════════
+           SETTINGS
+      ══════════════════════════════════════════════ -->
+      <div class="page" id="page-settings">
+        <div class="section-head">
+          <div><h1>Configurações</h1><p>Parâmetros gerais do sistema</p></div>
+          <button class="btn btn-primary" onclick="alert('Configurações guardadas!')"><i class="ti ti-device-floppy"></i> Guardar</button>
+        </div>
+        <div class="tab-row">
+          <div class="tab active" onclick="switchTab(this,'settings')">Geral</div>
+          <div class="tab" onclick="switchTab(this,'settings')">Integrações</div>
+          <div class="tab" onclick="switchTab(this,'settings')">Utilizadores</div>
+          <div class="tab" onclick="switchTab(this,'settings')">Jogo Responsável</div>
+        </div>
+        <div class="card">
+          <div class="card-head"><div><h2>Configurações Gerais</h2></div></div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Nome da Marca</label>
+              <input type="text" value="ElephantBet Angola">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Moeda Padrão</label>
+              <select><option>AOA — Kwanza</option><option>USD</option><option>EUR</option></select>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">URL Base do Operador</label>
+              <input type="url" value="https://elephantbetzone.com">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Mercado Principal</label>
+              <select><option>Angola 🇦🇴</option><option>Moçambique</option><option>Portugal</option></select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Pixel do Facebook</label>
+            <input type="text" value="1675825310297500">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Google Analytics ID</label>
+            <input type="text" placeholder="G-XXXXXXXXXX">
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><div><h2>Jogo Responsável</h2></div></div>
+          <div style="background:var(--eb-surface2);border-radius:8px;padding:14px;border:1px solid var(--eb-border);margin-bottom:16px;">
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
+              <i class="ti ti-shield-check" style="color:var(--eb-green);font-size:18px;"></i>
+              <strong style="font-size:13px;">Conformidade Ativa</strong>
+            </div>
+            <div style="font-size:12px;color:var(--eb-muted);">Todos os materiais incluem aviso +18 e links para jogo responsável conforme regulamentação angolana.</div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Aviso de +18 padrão</label>
+            <textarea style="font-size:12px;">Jogo para maiores de 18 anos. O jogo pode ser viciante. Jogue com responsabilidade. ElephantBet Angola — licenciada para operar em Angola.</textarea>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /content -->
+  </div><!-- /main -->
+</div><!-- /app -->
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+  // ── DATE ──
+  document.getElementById('today-date').textContent = new Date().toLocaleDateString('pt-PT', {weekday:'long', day:'numeric', month:'long', year:'numeric'});
+
+  // ── NAVIGATION ──
+  const pages = {
+    'dashboard': { title: 'Dashboard', action: 'Nova Oferta', actionFn: "showPage('offer-editor')" },
+    'analytics': { title: 'Analytics', action: 'Exportar', actionFn: "exportData()" },
+    'offers': { title: 'Ofertas de Bónus', action: 'Criar Oferta', actionFn: "showPage('offer-editor')" },
+    'offer-editor': { title: 'Editor de Oferta', action: 'Guardar Oferta', actionFn: "alert('Guardado!')" },
+    'landing': { title: 'Landing Pages', action: 'Publicar', actionFn: "alert('Publicado!')" },
+    'tracking': { title: 'Tracking & UTM', action: 'Gerar UTM', actionFn: "generateUTM()" },
+    'creatives': { title: 'Criativos', action: 'Carregar', actionFn: "alert('Upload')" },
+    'publishers': { title: 'Publishers', action: 'Adicionar', actionFn: "alert('Novo Publisher')" },
+    'operators': { title: 'Operadores', action: 'Editar', actionFn: "alert('Editar Operador')" },
+    'settings': { title: 'Configurações', action: 'Guardar', actionFn: "alert('Guardado!')" },
+  };
+
+  function showPage(id) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    const el = document.getElementById('page-' + id);
+    if (el) el.classList.add('active');
+    const navMatch = document.querySelector('.nav-item[onclick*="' + id + '"]');
+    if (navMatch) navMatch.classList.add('active');
+    const cfg = pages[id];
+    if (cfg) {
+      document.getElementById('topbar-title').textContent = cfg.title;
+      const btn = document.getElementById('main-action-btn');
+      btn.innerHTML = '<i class="ti ti-plus"></i> ' + cfg.action;
+      btn.onclick = new Function(cfg.actionFn);
+    }
+    window.scrollTo && window.scrollTo(0, 0);
+  }
+
+  function handleMainAction() { showPage('offer-editor'); }
+
+  function switchTab(el, group) {
+    el.closest('.tab-row').querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    el.classList.add('active');
+  }
+
+  function setEditTab(el, mode) {
+    document.querySelectorAll('.edit-tab').forEach(t => t.classList.remove('active'));
+    el.classList.add('active');
+  }
+
+  // ── UTM GENERATOR ──
+  function generateUTM() {
+    const base = document.getElementById('utmBase').value || 'https://elephantbetzone.com/app/register';
+    const campaign = document.getElementById('utmCampaign').value || 'welcome_bonus';
+    const source = document.getElementById('utmSource').value;
+    const medium = document.getElementById('utmMedium').value;
+    const publisher = document.getElementById('utmPublisher').value;
+    const content = document.getElementById('utmContent').value;
+    let url = base + '?utm_source=' + source + '&utm_medium=' + medium + '&utm_campaign=' + campaign;
+    if (publisher) url += '&pub=' + publisher;
+    if (content) url += '&utm_content=' + content;
+    const box = document.getElementById('utm-result');
+    document.getElementById('utm-link').textContent = url;
+    box.style.display = 'block';
+  }
+
+  function copyUTM() {
+    const txt = document.getElementById('utm-link').textContent;
+    navigator.clipboard.writeText(txt).then(() => alert('Link copiado: ' + txt));
+  }
+
+  function copyUrl() {
+    navigator.clipboard.writeText('https://elephantbetzone.com/lp/wb100?utm_source=fb&utm_campaign=welcome_bonus')
+      .then(() => alert('URL copiado!'));
+  }
+
+  function copiedFeedback(btn) {
+    const original = btn.innerHTML;
+    btn.innerHTML = '<i class="ti ti-check"></i> Copiado!';
+    btn.style.color = 'var(--eb-green)';
+    setTimeout(() => { btn.innerHTML = original; btn.style.color = ''; }, 1500);
+  }
+
+  function exportData() { alert('A exportar relatório CSV...\nFicheiro: elephantbet_analytics_' + new Date().toISOString().slice(0,10) + '.csv'); }
+
+  // ── CHARTS ──
+  window.addEventListener('load', () => {
+    const green = '#00C853';
+    const yellow = '#FFD600';
+    const blue = '#38B6FF';
+    const gray = '#252926';
+    const textColor = '#8A9489';
+    const gridColor = 'rgba(255,255,255,0.05)';
+
+    const baseOpts = {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        x: { ticks: { color: textColor, font: { size: 11 } }, grid: { color: gridColor }, border: { display: false } },
+        y: { ticks: { color: textColor, font: { size: 11 } }, grid: { color: gridColor }, border: { display: false } }
+      }
+    };
+
+    const days = ['24/5','25/5','26/5','27/5','28/5','29/5','30/5','31/5','1/6','2/6','3/6','4/6','5/6','6/6'];
+    new Chart(document.getElementById('regChart'), {
+      type: 'bar',
+      data: {
+        labels: days,
+        datasets: [{
+          label: 'Registos',
+          data: [180,210,195,240,280,310,265,290,320,285,340,310,360,395],
+          backgroundColor: green + '99',
+          borderColor: green,
+          borderWidth: 1.5,
+          borderRadius: 4,
+        }]
+      },
+      options: { ...baseOpts }
+    });
+
+    new Chart(document.getElementById('channelChart'), {
+      type: 'doughnut',
+      data: {
+        labels: ['Facebook', 'WhatsApp', 'Google', 'Orgânico'],
+        datasets: [{
+          data: [47, 31, 15, 7],
+          backgroundColor: [blue, green, yellow, gray],
+          borderWidth: 0,
+          hoverOffset: 8
+        }]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: {
+          legend: {
+            display: true, position: 'right',
+            labels: { color: textColor, font: { size: 11 }, padding: 12, boxWidth: 10, boxHeight: 10 }
+          }
+        },
+        cutout: '65%'
+      }
+    });
+
+    const months = ['1/6','2/6','3/6','4/6','5/6','6/6','7/6','8/6','9/6','10/6'];
+    new Chart(document.getElementById('anaChart'), {
+      type: 'line',
+      data: {
+        labels: months,
+        datasets: [
+          {
+            label: 'Registos',
+            data: [310,285,340,310,360,395,380,420,410,460],
+            borderColor: green, backgroundColor: green + '22',
+            fill: true, tension: 0.4, borderWidth: 2, pointRadius: 3
+          },
+          {
+            label: 'Depósitos',
+            data: [142,130,158,145,168,184,172,195,188,214],
+            borderColor: yellow, backgroundColor: yellow + '22',
+            fill: true, tension: 0.4, borderWidth: 2, pointRadius: 3,
+            borderDash: [4, 3]
+          }
+        ]
+      },
+      options: {
+        ...baseOpts,
+        plugins: {
+          legend: {
+            display: true, position: 'top',
+            labels: { color: textColor, font: { size: 11 }, padding: 16, boxWidth: 10, boxHeight: 3 }
+          }
+        }
+      }
+    });
+  });
+</script>
+</body>
+</html>
